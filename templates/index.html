@@ -53,11 +53,16 @@
 
                 <hr class="my-4">
 
-                {% set badge = {
-                    "Low": "success"
-                    "Medium": "warning"
-                    "high": "danger"
-                }[result.risk_level] %}
+                {% if result.risk_level == "High" %}
+                    {% set badge = "danger" %}
+
+                {% elif result.risk_level == "Medium" %}
+                    {% set badge = "warning" %}
+
+                {% else %}
+                    {% set badge = "success" %}
+
+                {% endif %}
 
                 <h4>Analysis Results</h4>
 
@@ -120,6 +125,65 @@
         </div>
 
        
+        </div>
+
+        <div class="card shadow-sm mx-auto mt-4" style="max-width: 800px;">
+            <div class="card-body p-4">
+
+                <h4 class="mb-3">Recent Scan History</h4>
+
+                {% if recent_scans %}
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>URL</th>
+                                <th>Score</th>
+                                <th>Risk</th>
+                                <th>Date</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for scan in recent_scans %}
+                            <tr>
+                                <td class="text-break">
+                                    {{ scan.url }}
+                                </td>
+
+                                <td>{{ scan.score }}/100</td>
+
+                                <td>
+                                    <span class="badge
+                                    {% if scan.risk_level == 'High' %}
+                                    bg-danger
+                                    {% elif scan.risk_level == 'Medium' %}
+                                    bg-warning text-dark
+                                    {% else %}
+                                    bg-success
+                                    {% endif %}">
+                                {{ scan.risk_level }}
+                            </span>
+                                </td>
+
+                                <td>{{ scan.created_at }}</td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+
+                {% else %}
+
+                <p class="text-secondary">
+                    No previous scans are available.
+                </p>
+
+                {% endif %}
+                
+            </div>
         </div>
     </main>
 

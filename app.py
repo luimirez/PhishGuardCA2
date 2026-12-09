@@ -2,7 +2,11 @@ from flask import Flask, render_template, request
 
 from detection.url_analyzer import analyze_url
 
+from database.db import init_db, save_scan, get_recent_scans
+
 app = Flask(__name__)
+
+init_db()
 
 @app.route("/", methods=["GET", "POST"])
 def home():
@@ -19,6 +23,7 @@ def home():
 
         if analysis["valid"]:
             result = analysis
+            save_scan(result)
 
         else:
             error = analysis["error"]
@@ -27,7 +32,8 @@ def home():
         "index.html",
         result=result,
         error=error,
-        submitted_url=submitted_url
+        submitted_url=submitted_url,
+        recent_scans=get_recent_scans(10)
     )
 
 @app.route("/health")
