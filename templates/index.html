@@ -13,6 +13,23 @@
     <nav class="navbar navbar-dark bg-dark px-4">
         <a class="navbar-brand fw-bold" href="/">PhishGuard</a>
         <span class="text-white">Phishing Detection System</span>
+
+        <div class="d-flex gap-3">
+            <a class="text-white text-decoration-none"
+            href="/">
+            URL Scanner
+            </a>
+
+            <a class="text-white text-decoration-none"
+            href="/email">
+            Email Scanner
+            </a>
+            
+            <a class="text-white text-decoration-none"
+            href="/history">
+            Scan History
+            </a>
+        </div>
     </nav>
     
     <main class="container py-5">
@@ -139,7 +156,8 @@
 
                         <thead class="table-dark">
                             <tr>
-                                <th>URL</th>
+                                <th>Type</th>
+                                <th>Target</th>
                                 <th>Score</th>
                                 <th>Risk</th>
                                 <th>Date</th>
@@ -149,25 +167,14 @@
                         <tbody>
                             {% for scan in recent_scans %}
                             <tr>
+                                <td>{{ scan.scan_type }}</td>
+
                                 <td class="text-break">
-                                    {{ scan.url }}
+                                    {{ scan.target }}
                                 </td>
 
                                 <td>{{ scan.score }}/100</td>
-
-                                <td>
-                                    <span class="badge
-                                    {% if scan.risk_level == 'High' %}
-                                    bg-danger
-                                    {% elif scan.risk_level == 'Medium' %}
-                                    bg-warning text-dark
-                                    {% else %}
-                                    bg-success
-                                    {% endif %}">
-                                {{ scan.risk_level }}
-                            </span>
-                                </td>
-
+                                <td>{{ scan.risk_level }}</td>
                                 <td>{{ scan.created_at }}</td>
                             </tr>
                             {% endfor %}
@@ -182,9 +189,51 @@
                 </p>
 
                 {% endif %}
+
+                <div class="row g-3 mb-4">
+
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted mb-1">Total Scans</p>
+                <h3>{{ summary.total }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted mb-1">URL Scans</p>
+                <h3>{{ summary.url_scans }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted mb-1">Email Scans</p>
+                <h3>{{ summary.email_scans }}</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3">
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <p class="text-muted mb-1">High Risk</p>
+                <h3 class="text-danger">{{ summary.high_risk }}</h3>
+            </div>
+        </div>
+    </div>
+
+</div>
                 
             </div>
         </div>
+
+        
     </main>
 
 </body>
