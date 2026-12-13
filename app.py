@@ -4,6 +4,7 @@ from flask import Flask, render_template, request
 
 from detection.url_analyzer import analyze_url
 from detection.email_analyzer import analyze_email
+from integrations.virustotal import check_url
 
 from database.db import (
     init_db,
@@ -33,6 +34,10 @@ def home():
 
         if analysis["valid"]:
             result = analysis
+
+            #Check URL reputation using VirusTotal
+            result["virustotal"] = check_url(submitted_url)
+
             save_scan(result, scan_type="URL")
 
         else:
@@ -64,6 +69,16 @@ def email_analysis():
 
         if anaysis["valid"]:
             result = anaysis
+
+            #Check the first extracted URL Using VirusTotal
+            if result.get("links"):
+                first_url = result["links"][0]["url"]
+                result["virustotal"] = check_url(first_url)
+            else:
+                result["virustotal"] = {
+                    "status": "not_checked",
+                    "message": "No URLs were found in this email."
+                }
             save_scan(result, scan_type="EMAIL")
 
         else:

@@ -136,6 +136,96 @@
 
                 {% endif %}
 
+
+{% if result.virustotal %}
+
+    <div class="card border-primary mt-4">
+        <div class="card-body">
+
+            <h5 class="card-title">
+                External Threat Intelligence – VirusTotal
+            </h5>
+
+            {% if result.links %}
+                <p class="text-break">
+                    <strong>URL checked:</strong>
+                    {{ result.links[0].url }}
+                </p>
+            {% endif %}
+
+            {% if result.virustotal.status == "completed" %}
+
+                {% set stats = result.virustotal.data.attributes.last_analysis_stats %}
+
+                <div class="alert alert-info">
+                    Existing VirusTotal report retrieved successfully.
+                </div>
+
+                <div class="row text-center g-3">
+
+                    <div class="col-6 col-md-3">
+                        <h3 class="text-danger">{{ stats.malicious }}</h3>
+                        <small>Malicious</small>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <h3 class="text-warning">{{ stats.suspicious }}</h3>
+                        <small>Suspicious</small>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <h3 class="text-success">{{ stats.harmless }}</h3>
+                        <small>Harmless</small>
+                    </div>
+
+                    <div class="col-6 col-md-3">
+                        <h3 class="text-secondary">{{ stats.undetected }}</h3>
+                        <small>Undetected</small>
+                    </div>
+
+                </div>
+
+                <a
+                    href="https://www.virustotal.com/gui/url/{{ result.virustotal.data.id }}/detection"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="btn btn-outline-primary btn-sm mt-3">
+                    View VirusTotal Report
+                </a>
+
+            {% elif result.virustotal.status == "pending" %}
+
+                <div class="alert alert-warning mb-0">
+                    {{ result.virustotal.message }}
+                    The analysis results are not available yet.
+                </div>
+
+            {% elif result.virustotal.status == "not_checked" %}
+
+                <div class="alert alert-secondary mb-0">
+                    {{ result.virustotal.message }}
+                </div>
+
+            {% else %}
+
+                <div class="alert alert-secondary mb-0">
+                    VirusTotal could not provide a report:
+                    {{ result.virustotal.message }}
+                </div>
+
+            {% endif %}
+
+            <p class="text-secondary small mt-3 mb-0">
+                VirusTotal checks the first extracted URL only.
+                Its findings are separate from PhishGuard's local risk score.
+            </p>
+
+        </div>
+    </div>
+
+{% endif %}
+
+
                 {% if result.links %}
 
                     <h5 class="mt-4">Links found in email</h5>
